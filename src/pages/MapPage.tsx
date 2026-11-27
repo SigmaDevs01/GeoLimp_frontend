@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MapContainer, useMapEvents, Marker } from 'react-leaflet';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
@@ -133,8 +133,35 @@ export function MapPage() {
   const [complaintToEdit, setComplaintToEdit] = useState<any | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
   const [suppressHeatmapOnFocus, setSuppressHeatmapOnFocus] = useState(false);
   const maxAllowedZoom = user ? 19 : 17;
+
+  useEffect(() => {
+    mapRef.current = mapInstance;
+  }, [mapInstance]);
+
+  const centerOnUserLocation = useCallback((placePin = true) => {
+    if (typeof navigator === 'undefined' || !('geolocation' in navigator)) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        if (placePin) {
+          setSelectedLocation(coords);
+        }
+        const map = mapRef.current;
+        if (map) {
+          const targetZoom = Math.min(Math.max(Math.round(map.getZoom()), 17), maxAllowedZoom);
+          map.flyTo(coords, targetZoom, { duration: 0.9 });
+        }
+      },
+      (err) => {
+        console.warn('Geolocalização não autorizada ou indisponível:', err.message);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }, [maxAllowedZoom]);
 
   const handleZoomChange = useCallback((zoom: number) => {
     const normalized = Math.round(zoom * 1000) / 1000;
@@ -264,6 +291,7 @@ export function MapPage() {
     const handleRequestOsLoc = () => {
       setOsAddMode(true);
       setSelectedLocation(null);
+      centerOnUserLocation(true);
     };
     const handleOpenEdit = (e: any) => {
       setComplaintToEdit(e.detail.complaint);
@@ -335,6 +363,7 @@ export function MapPage() {
 
   const handleRequestMapSelection = () => {
     setAddMode(true);
+    centerOnUserLocation(true);
   };
 
   const handleLocationConfirmed = (address: string) => {
@@ -590,6 +619,7 @@ export function MapPage() {
           location={selectedLocation}
           onConfirm={handleLocationConfirmed}
           onCancel={handleLocationCanceled}
+          onCenterUserLocation={() => centerOnUserLocation(true)}
         />
       )}
 

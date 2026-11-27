@@ -1,14 +1,15 @@
 import { Button } from '@/components/ui/button';
-import { MapPin, Check, X } from 'lucide-react';
+import { MapPin, Check, X, LocateFixed } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 interface LocationPickerOverlayProps {
   location: [number, number] | null;
   onConfirm: (address: string) => void;
   onCancel: () => void;
+  onCenterUserLocation?: () => void;
 }
 
-export function LocationPickerOverlay({ location, onConfirm, onCancel }: LocationPickerOverlayProps) {
+export function LocationPickerOverlay({ location, onConfirm, onCancel, onCenterUserLocation }: LocationPickerOverlayProps) {
   const [address, setAddress] = useState<string>('Buscando endereço...');
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +49,20 @@ export function LocationPickerOverlay({ location, onConfirm, onCancel }: Locatio
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {onCenterUserLocation && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onCenterUserLocation}
+              title="Centralizar na minha localização"
+              aria-label="Centralizar na minha localização"
+              className="rounded-full text-primary hover:bg-primary/10"
+            >
+              <LocateFixed size={18} />
+            </Button>
+          )}
           <Button 
             variant="ghost" 
             size="icon" 
