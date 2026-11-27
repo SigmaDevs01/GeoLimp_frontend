@@ -286,7 +286,7 @@ export function TermsPage() {
               <div className="text-xs sm:text-sm">
                 <p className="font-bold text-foreground">Encarregado de Proteção de Dados (DPO) - GeoLimp</p>
                 <p className="text-foreground/70">Atendimento ao Cidadão e Ouvidoria Municipal</p>
-                <p className="text-primary font-semibold">privacidade@geolimp.com.br</p>
+                <p className="text-primary font-semibold">geolimpitz@gmail.com</p>
               </div>
             </div>
           </section>

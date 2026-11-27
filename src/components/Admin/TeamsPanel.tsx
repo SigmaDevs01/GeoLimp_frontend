@@ -2,9 +2,19 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Plus, Users, X, User, Edit, Trash2 } from 'lucide-react';
+import { Plus, Users, X, User, Edit, Trash2, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export function TeamsPanel() {
   const [teams, setTeams] = useState<any[]>([]);
@@ -23,6 +33,8 @@ export function TeamsPanel() {
 
   const [editingTeam, setEditingTeam] = useState<any | null>(null);
   const [editingMember, setEditingMember] = useState<any | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ type: 'team' | 'member'; id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchTeams = async () => {
     setLoading(true);
@@ -92,14 +104,23 @@ export function TeamsPanel() {
     }
   };
 
-  const handleDeleteTeam = async (id: string, name: string) => {
-    if (!window.confirm(`Tem certeza que deseja excluir a equipe "${name}"?\nIsso removerá também todos os profissionais vinculados a ela.`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     try {
-      await api.delete(`/operations/teams/${id}`);
-      fetchTeams();
+      if (deleteTarget.type === 'team') {
+        await api.delete(`/operations/teams/${deleteTarget.id}`);
+        fetchTeams();
+      } else {
+        await api.delete(`/operations/professionals/${deleteTarget.id}`);
+        if (selectedTeamId) handleViewMembers(selectedTeamId);
+      }
+      setDeleteTarget(null);
     } catch (e) {
       console.error(e);
-      alert('Erro ao excluir equipe');
+      alert(deleteTarget.type === 'team' ? 'Erro ao excluir equipe' : 'Erro ao excluir profissional');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -115,17 +136,6 @@ export function TeamsPanel() {
     } catch (e) {
       console.error(e);
       alert('Erro ao atualizar profissional');
-    }
-  };
-
-  const handleDeleteMember = async (id: string, name: string) => {
-    if (!window.confirm(`Excluir o profissional "${name}"?`)) return;
-    try {
-      await api.delete(`/operations/professionals/${id}`);
-      if (selectedTeamId) handleViewMembers(selectedTeamId);
-    } catch (e) {
-      console.error(e);
-      alert('Erro ao excluir profissional');
     }
   };
 
@@ -154,7 +164,7 @@ export function TeamsPanel() {
                   </h3>
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button onClick={() => setEditingTeam(team)} className="text-foreground/50 hover:text-primary"><Edit size={16} /></button>
-                    <button onClick={() => handleDeleteTeam(team.id, team.name)} className="text-foreground/50 hover:text-destructive"><Trash2 size={16} /></button>
+                    <button onClick={() => setDeleteTarget({ type: 'team', id: team.id, name: team.name })} className="text-foreground/50 hover:text-destructive"><Trash2 size={16} /></button>
                   </div>
                 </div>
                 <p className="text-sm text-foreground/70 mb-4">{team.description || 'Sem descrição.'}</p>
@@ -294,7 +304,7 @@ export function TeamsPanel() {
                     </div>
                     <div className="ml-auto flex gap-2">
                       <button onClick={() => setEditingMember(member)} className="p-2 text-foreground/50 hover:text-primary rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"><Edit size={16} /></button>
-                      <button onClick={() => handleDeleteMember(member.id, member.fullName)} className="p-2 text-foreground/50 hover:text-destructive rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"><Trash2 size={16} /></button>
+                      <button onClick={() => setDeleteTarget({ type: 'member', id: member.id, name: member.fullName })} className="p-2 text-foreground/50 hover:text-destructive rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))
@@ -304,6 +314,56 @@ export function TeamsPanel() {
         </div>,
         document.body
       )}
+
+      {/* Modal de Confirmação de Exclusão (Equipe / Profissional) */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent className="z-[150] max-w-sm rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-destructive flex items-center gap-2">
+              <Trash2 size={18} />
+              <span>{deleteTarget?.type === 'team' ? 'Excluir Equipe' : 'Excluir Profissional'}</span>
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs sm:text-sm text-foreground/75 pt-1">
+              {deleteTarget?.type === 'team' ? (
+                <>
+                  Tem certeza que deseja excluir a equipe <b>"{deleteTarget?.name}"</b>? Isso removerá também todos os profissionais vinculados a ela.
+                </>
+              ) : (
+                <>
+                  Tem certeza que deseja excluir o profissional <b>"{deleteTarget?.name}"</b>?
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting} className="rounded-xl">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmDelete();
+              }}
+              disabled={isDeleting}
+              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 size={16} className="mr-2 animate-spin" />
+                  Excluindo...
+                </>
+              ) : (
+                'Sim, excluir'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
