@@ -472,28 +472,28 @@ export function MapPage() {
       </div>
 
       {/* Mobile Top Header (md:hidden) */}
-      <div className="flex md:hidden absolute top-0 inset-x-0 z-40 p-2.5 items-center justify-between pointer-events-none">
-        <div className="glass-panel glass-blur p-1.5 px-3 rounded-full pointer-events-auto flex items-center gap-2 shadow-md">
+      <div className="flex md:hidden absolute top-0 inset-x-0 z-40 p-3 items-center justify-between pointer-events-none">
+        <div className="glass-panel glass-blur py-1.5 px-3.5 rounded-full pointer-events-auto flex items-center gap-2 shadow-md">
           <Logo showName className="h-7 w-auto text-foreground" />
         </div>
 
         {!user && (
-          <div className="flex items-center gap-1.5 pointer-events-auto">
+          <div className="flex items-center gap-2 pointer-events-auto">
             <button 
               type="button"
               onClick={toggleTheme}
-              className="glass-panel glass-blur h-8 w-8 rounded-full text-foreground/70 hover:text-foreground transition-colors flex items-center justify-center shadow-md cursor-pointer"
+              className="glass-panel glass-blur h-9 w-9 rounded-full text-foreground/70 hover:text-foreground transition-colors flex items-center justify-center shadow-md cursor-pointer"
               title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
               aria-label="Alternar tema"
             >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <button 
               type="button"
               onClick={() => navigate('/login')}
-              className="glass-panel glass-blur h-8 px-3 rounded-full text-xs font-semibold hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center gap-1 shadow-md cursor-pointer"
+              className="glass-panel glass-blur h-9 px-3.5 rounded-full text-xs font-semibold hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center gap-1.5 shadow-md cursor-pointer"
             >
-              <User size={13} /> Entrar
+              <User size={15} /> Entrar
             </button>
           </div>
         )}
@@ -501,29 +501,29 @@ export function MapPage() {
 
       {/* Mobile Vertical Filter Column (md:hidden) */}
       {!isSidebarOpen && (
-        <div className={`flex md:hidden absolute right-2.5 z-30 flex-col gap-1.5 items-end pointer-events-auto animate-in fade-in duration-200 ${
-          user ? 'top-2.5' : 'top-[46px]'
+        <div className={`flex md:hidden absolute right-3 z-30 flex-col gap-2 items-end pointer-events-auto animate-in fade-in duration-200 ${
+          user ? 'top-3' : 'top-[58px]'
         }`}>
           {user && user.role !== 'cidadao' && (
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-8 px-2.5 rounded-full text-[11px] font-medium w-[120px] focus:ring-0">
+              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-9 px-3 rounded-full text-xs font-medium w-[132px] focus:ring-0">
                 <SelectValue placeholder="Tipo" />
               </SelectTrigger>
               <SelectContent className="rounded-xl bg-[#e1e4ea] dark:bg-[#18181b] border-border/80 text-xs shadow-xl">
-                <SelectItem value="denuncias" className="text-xs py-1">Denúncias</SelectItem>
-                <SelectItem value="os" className="text-xs py-1">OSs</SelectItem>
+                <SelectItem value="denuncias" className="text-xs py-1.5">Denúncias</SelectItem>
+                <SelectItem value="os" className="text-xs py-1.5">OSs</SelectItem>
               </SelectContent>
             </Select>
           )}
 
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-8 px-2.5 rounded-full text-[11px] font-medium w-[120px] focus:ring-0">
+            <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-9 px-3 rounded-full text-xs font-medium w-[132px] focus:ring-0">
               <SelectValue placeholder="Categoria" />
             </SelectTrigger>
             <SelectContent className="rounded-xl max-h-56 custom-scrollbar bg-[#e1e4ea] dark:bg-[#18181b] border-border/80 text-xs shadow-xl">
-              <SelectItem value="all" className="text-xs py-1">Todas</SelectItem>
+              <SelectItem value="all" className="text-xs py-1.5">Todas</SelectItem>
               {VALID_CATEGORIES.map((cat) => (
-                <SelectItem key={cat} value={cat} className="text-xs py-1">
+                <SelectItem key={cat} value={cat} className="text-xs py-1.5">
                   {cat}
                 </SelectItem>
               ))}
@@ -531,14 +531,14 @@ export function MapPage() {
           </Select>
 
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-8 px-2.5 rounded-full text-[11px] font-medium w-[120px] focus:ring-0">
+            <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/80 shadow-md h-9 px-3 rounded-full text-xs font-medium w-[132px] focus:ring-0">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent className="rounded-xl bg-[#e1e4ea] dark:bg-[#18181b] border-border/80 text-xs shadow-xl">
-              <SelectItem value="all" className="text-xs py-1">Todos</SelectItem>
-              <SelectItem value="RECEBIDA" className="text-xs py-1">Recebida</SelectItem>
-              <SelectItem value="EM_ANDAMENTO" className="text-xs py-1">Em Andamento</SelectItem>
-              <SelectItem value="RESOLVIDA" className="text-xs py-1">Resolvida</SelectItem>
+              <SelectItem value="all" className="text-xs py-1.5">Todos</SelectItem>
+              <SelectItem value="RECEBIDA" className="text-xs py-1.5">Recebida</SelectItem>
+              <SelectItem value="EM_ANDAMENTO" className="text-xs py-1.5">Em Andamento</SelectItem>
+              <SelectItem value="RESOLVIDA" className="text-xs py-1.5">Resolvida</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -546,17 +546,17 @@ export function MapPage() {
 
       {/* Floating Action Button - For unlogged users and logged-in citizens */}
       {(!user || user.role === 'cidadao') && !addMode && !osAddMode && !selectedComplaint && !isSidebarOpen && (
-        <div className={`absolute z-40 flex items-center gap-2 sm:gap-3 pointer-events-none transition-all ${
+        <div className={`absolute z-40 flex items-center gap-2.5 sm:gap-3 pointer-events-none transition-all ${
           user 
             ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 sm:bottom-10 sm:right-10' 
             : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-4 sm:bottom-10 sm:right-10'
         }`}>
           {!user && (
-            <div className="flex items-center gap-2 pointer-events-auto animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="flex items-center gap-2.5 pointer-events-auto animate-in fade-in slide-in-from-right-4 duration-500">
               {/* Balão esverdeado com aviso de denúncia pelo WhatsApp sem login */}
-              <div className="relative bg-[#e8f8f0] dark:bg-[#0d2a1d] border border-[#25D366]/35 shadow-2xl py-1.5 px-3 sm:py-2 sm:px-3.5 rounded-2xl flex items-center text-[11px] sm:text-xs font-bold text-[#075E54] dark:text-[#25D366]">
+              <div className="relative bg-[#e8f8f0] dark:bg-[#0d2a1d] border border-[#25D366]/35 shadow-2xl py-2 px-3 sm:px-3.5 rounded-2xl flex items-center text-xs font-bold text-[#075E54] dark:text-[#25D366]">
                 <span className="whitespace-nowrap">Denuncie no WhatsApp!</span>
-                <div className="absolute right-[-5px] top-1/2 -translate-y-1/2 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-[#e8f8f0] dark:bg-[#0d2a1d] border-t border-r border-[#25D366]/35 rotate-45" />
+                <div className="absolute right-[-5px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#e8f8f0] dark:bg-[#0d2a1d] border-t border-r border-[#25D366]/35 rotate-45" />
               </div>
 
               {/* Botão de WhatsApp */}
@@ -565,9 +565,9 @@ export function MapPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Fazer denúncia pelo WhatsApp sem login"
-                className="h-13 w-13 sm:h-16 sm:w-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 bg-[#25D366] text-white hover:bg-[#20ba59] cursor-pointer"
+                className="h-14 w-14 sm:h-16 sm:w-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 bg-[#25D366] text-white hover:bg-[#20ba59] cursor-pointer"
               >
-                <WhatsAppIcon size={26} className="sm:hidden" />
+                <WhatsAppIcon size={28} className="sm:hidden" />
                 <WhatsAppIcon size={32} className="hidden sm:block" />
               </a>
             </div>
@@ -576,9 +576,9 @@ export function MapPage() {
           <button 
             onClick={handleAddClick}
             title="Nova Denúncia"
-            className="h-13 w-13 sm:h-16 sm:w-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 pointer-events-auto hover:scale-105 active:scale-95 bg-primary/90 text-primary-foreground hover:bg-primary"
+            className="h-14 w-14 sm:h-16 sm:w-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 pointer-events-auto hover:scale-105 active:scale-95 bg-primary/90 text-primary-foreground hover:bg-primary"
           >
-            <Plus size={26} className="sm:hidden" />
+            <Plus size={28} className="sm:hidden" />
             <Plus size={32} className="hidden sm:block" />
           </button>
         </div>
