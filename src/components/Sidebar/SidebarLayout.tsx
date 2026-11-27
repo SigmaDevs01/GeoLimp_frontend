@@ -544,9 +544,9 @@ export function SidebarLayout({
                 setActiveTab('map');
                 onAddComplaint?.();
               }}
-              className="rounded-full shadow-md text-xs h-7.5 px-3"
+              className="rounded-full shadow-md text-xs sm:text-sm h-8 sm:h-9 px-3.5 sm:px-4"
             >
-              <Plus size={14} className="mr-1" /> Nova
+              <Plus size={15} className="mr-1.5" /> Nova
             </Button>
           </div>
           <div className="flex-1 overflow-y-auto overflow-x-hidden pr-1 sm:pr-2 space-y-2.5 sm:space-y-3 custom-scrollbar">
