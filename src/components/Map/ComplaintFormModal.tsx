@@ -51,6 +51,7 @@ export function ComplaintFormModal({
   );
   
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Sync address when map selection updates it
   useState(() => {
@@ -89,6 +90,9 @@ export function ComplaintFormModal({
       setIsProcessingPhotos(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
+      }
+      if (cameraInputRef.current) {
+        cameraInputRef.current.value = '';
       }
     }
   };
@@ -279,6 +283,15 @@ export function ComplaintFormModal({
                 className="hidden" 
               />
 
+              <input 
+                type="file" 
+                ref={cameraInputRef} 
+                onChange={handleFileChange} 
+                accept="image/*" 
+                capture="environment" 
+                className="hidden" 
+              />
+
               <div className="grid grid-cols-5 gap-2">
                 {photos.map((photo, idx) => (
                   <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-foreground/10 group">
@@ -286,30 +299,56 @@ export function ComplaintFormModal({
                     <button
                       type="button"
                       onClick={() => removePhoto(idx)}
-                      className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer"
+                      className="absolute top-1 right-1 sm:inset-0 bg-black/65 sm:bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1 sm:p-0 rounded-full sm:rounded-none flex items-center justify-center text-white transition-opacity cursor-pointer"
                       title="Remover foto"
+                      aria-label="Remover foto"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={14} className="sm:hidden" />
+                      <Trash2 size={18} className="hidden sm:block" />
                     </button>
                   </div>
                 ))}
 
                 {photos.length < 5 && (
-                  <div 
-                    onClick={() => !isProcessingPhotos && fileInputRef.current?.click()}
-                    className={`aspect-square rounded-xl border-2 border-dashed border-foreground/20 hover:border-primary/50 hover:bg-primary/5 flex flex-col items-center justify-center cursor-pointer transition-all gap-1 text-foreground/50 hover:text-primary ${
-                      isProcessingPhotos ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
-                  >
-                    {isProcessingPhotos ? (
-                      <Loader2 size={18} className="animate-spin text-primary" />
-                    ) : (
-                      <>
-                        <Plus size={20} />
-                        <span className="text-[10px] font-semibold text-center leading-tight">Adicionar</span>
-                      </>
-                    )}
-                  </div>
+                  <>
+                    <button
+                      type="button"
+                      disabled={isProcessingPhotos}
+                      onClick={() => cameraInputRef.current?.click()}
+                      className={`aspect-square rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10 flex flex-col items-center justify-center cursor-pointer transition-all gap-1 text-primary ${
+                        isProcessingPhotos ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                      title="Abrir câmera para tirar foto"
+                    >
+                      {isProcessingPhotos ? (
+                        <Loader2 size={18} className="animate-spin text-primary" />
+                      ) : (
+                        <>
+                          <Camera size={20} />
+                          <span className="text-[10px] font-semibold text-center leading-tight">Câmera</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isProcessingPhotos}
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`aspect-square rounded-xl border-2 border-dashed border-foreground/20 hover:border-primary/50 hover:bg-primary/5 flex flex-col items-center justify-center cursor-pointer transition-all gap-1 text-foreground/60 hover:text-primary ${
+                        isProcessingPhotos ? 'opacity-50 cursor-not-allowed' : ''
+                      }`}
+                      title="Escolher fotos da galeria"
+                    >
+                      {isProcessingPhotos ? (
+                        <Loader2 size={18} className="animate-spin text-primary" />
+                      ) : (
+                        <>
+                          <ImageIcon size={20} />
+                          <span className="text-[10px] font-semibold text-center leading-tight">Galeria</span>
+                        </>
+                      )}
+                    </button>
+                  </>
                 )}
               </div>
             </div>
