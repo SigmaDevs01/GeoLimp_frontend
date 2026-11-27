@@ -109,6 +109,12 @@ export function BottomDetailCard({ complaint, onClose }: BottomDetailCardProps) 
                       <span>{new Date(complaint.createdAt).toLocaleDateString('pt-BR')}</span>
                     </div>
                   )}
+                  {complaint.type !== 'OS' && complaint.protocol && (
+                    <div className="flex items-center gap-1.5 text-[10px] font-medium">
+                      <span className="text-foreground/50 uppercase tracking-wider font-semibold">DEN:</span>
+                      <span className="font-mono text-primary font-bold">{complaint.protocol}</span>
+                    </div>
+                  )}
                   {complaint.serviceOrderProtocol && (
                     <div className="flex items-center gap-1.5 text-[10px] font-medium">
                       <span className="text-foreground/50 uppercase tracking-wider font-semibold">OS:</span>
