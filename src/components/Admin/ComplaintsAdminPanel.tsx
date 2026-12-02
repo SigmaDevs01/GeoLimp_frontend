@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, MapPin, X, ChevronDown, Map, Image as ImageIcon, Check, Trash2 } from 'lucide-react';
+import { Search, Filter, MapPin, X, ChevronDown, Map, Image as ImageIcon, Check, Trash2, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useSocketStore } from '@/store/useSocketStore';
 import { ImageGalleryModal } from '@/shared/components/ImageGalleryModal';
@@ -315,6 +315,12 @@ export function ComplaintsAdminPanel({ onComplaintSelect }: { onComplaintSelect?
               {selectedComplaint?.id === comp.id && (
                 <div className="px-5 pb-5 pt-0 border-t border-foreground/10 mt-2 animate-in slide-in-from-top-2 fade-in duration-300">
                   <div className="space-y-4 text-sm mt-4">
+                    {selectedComplaint.locationAutoDetected && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs">
+                        <AlertTriangle size={14} className="shrink-0" />
+                        <span>Localização estimada pelo endereço. Verifique o ponto no mapa.</span>
+                      </div>
+                    )}
                     <div className="bg-black/5 dark:bg-white/5 p-3 rounded-xl">
                       <span className="text-foreground/50 block text-xs mb-1">Descrição</span>
                       <p>{selectedComplaint.description}</p>

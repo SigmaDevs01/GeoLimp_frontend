@@ -1,4 +1,4 @@
-import { X, Navigation, Calendar, Image as ImageIcon, Edit2 } from 'lucide-react';
+import { X, Navigation, Calendar, Image as ImageIcon, Edit2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useState } from 'react';
@@ -92,6 +92,13 @@ export function BottomDetailCard({ complaint, onClose }: BottomDetailCardProps) 
                 <Navigation size={14} className="mt-0.5 flex-shrink-0 text-primary" />
                 <p className="text-xs font-medium leading-tight">{complaint.address || `${complaint.latitude}, ${complaint.longitude}`}</p>
               </div>
+
+              {user && user.role !== 'cidadao' && (complaint.locationAutoDetected || complaint.complaint?.locationAutoDetected) && (
+                <div className="flex items-center gap-1.5 mt-2 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] leading-snug">
+                  <AlertTriangle size={13} className="shrink-0" />
+                  <span>Localização estimada pelo endereço. Verifique o ponto.</span>
+                </div>
+              )}
 
               {complaint.description && (
                 <p className="text-foreground/80 text-xs mt-3 leading-relaxed line-clamp-3">

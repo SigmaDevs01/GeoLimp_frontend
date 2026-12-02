@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Plus, Users, User, X, ChevronDown, MapPin, Trash2, MoreVertical, Check } from 'lucide-react';
+import { Search, Filter, Plus, Users, User, X, ChevronDown, MapPin, Trash2, MoreVertical, Check, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -421,6 +421,12 @@ export function ServiceOrdersPanel() {
                           <span>Ver membros</span>
                         </div>
                       </button>
+                    )}
+                    {(selectedOS.locationAutoDetected || selectedOS.complaint?.locationAutoDetected) && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs">
+                        <AlertTriangle size={14} className="shrink-0" />
+                        <span>Localização estimada pelo endereço. Verifique o ponto no mapa.</span>
+                      </div>
                     )}
                     <div className="bg-black/5 dark:bg-white/5 p-3 rounded-xl">
                       <span className="text-foreground/50 block text-xs mb-1">Descrição</span>
