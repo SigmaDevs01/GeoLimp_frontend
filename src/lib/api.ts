@@ -13,11 +13,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Only dispatch auth-unauthorized if the error is 401 and NOT from the login endpoint
+    // Only dispatch auth-unauthorized if the error is 401 and NOT from login/session-check endpoints
     if (
       error.response && 
       error.response.status === 401 && 
-      !error.config.url?.includes('/auth/login')
+      !error.config.url?.includes('/auth/login') &&
+      !error.config.url?.includes('/auth/me')
     ) {
       // Logout on unauthorized
       Cookies.remove('userRole');

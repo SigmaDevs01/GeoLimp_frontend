@@ -18,8 +18,8 @@ function App() {
         <Route path="/termos" element={<TermsPage />} />
         <Route path="/termos-de-uso" element={<TermsPage />} />
         
-        {/* Rotas Protegidas */}
-        <Route element={<ProtectedRoute />}>
+        {/* Rotas Protegidas (Apenas Gestão / Admin) */}
+        <Route element={<ProtectedRoute allowedRoles={['root', 'gestor', 'gestor_operacional']} />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
         </Route>

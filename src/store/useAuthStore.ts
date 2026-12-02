@@ -19,12 +19,19 @@ interface AuthState {
   init: () => void;
 }
 
+const getCookieOptions = (): Cookies.CookieAttributes => ({
+  expires: 1,
+  sameSite: 'lax',
+  secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
+});
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
-  
+
   login: (user) => {
-    Cookies.set('user', JSON.stringify(user), { expires: 1 });
-    Cookies.set('userRole', user.role, { expires: 1 });
+    const opts = getCookieOptions();
+    Cookies.set('user', JSON.stringify(user), opts);
+    Cookies.set('userRole', user.role, opts);
     set({ user });
   },
 
@@ -32,11 +39,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     set((state) => {
       if (!state.user) return state;
       const updated = { ...state.user, ...partial };
-      Cookies.set('user', JSON.stringify(updated), { expires: 1 });
+      Cookies.set('user', JSON.stringify(updated), getCookieOptions());
       return { user: updated };
     });
   },
-  
+
   logout: async () => {
     try {
       await api.post('/auth/logout');
@@ -59,9 +66,34 @@ export const useAuthStore = create<AuthState>((set) => ({
       } catch (e) {
         Cookies.remove('user');
         Cookies.remove('userRole');
+        return;
       }
+
+      // Valida e sincroniza o perfil real com o servidor (via cookie HttpOnly)
+      api
+        .get('/auth/me')
+        .then((res) => {
+          const serverUser = res.data?.user;
+          if (serverUser) {
+            const normalized: User = {
+              ...serverUser,
+              role: typeof serverUser.role === 'string' ? serverUser.role.toLowerCase() : serverUser.role,
+            };
+            const opts = getCookieOptions();
+            Cookies.set('user', JSON.stringify(normalized), opts);
+            Cookies.set('userRole', normalized.role, opts);
+            set({ user: normalized });
+          }
+        })
+        .catch((err) => {
+          if (err?.response?.status === 401) {
+            Cookies.remove('user');
+            Cookies.remove('userRole');
+            set({ user: null });
+          }
+        });
     }
-  }
+  },
 }));
 
 // Listener for 401 Unauthorized
