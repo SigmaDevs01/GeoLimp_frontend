@@ -429,19 +429,19 @@ export function MapPage() {
         />
       )}
 
-      {/* Desktop Top Header Filters (md:flex) */}
-      <div className={`hidden md:flex absolute top-0 right-0 z-40 p-4 pointer-events-none items-start transition-all ${user ? 'left-24 justify-end' : 'left-0 justify-between'}`}>
+      {/* Desktop & Tablet Top Header Filters (md:flex) */}
+      <div className={`hidden ${user && user.role !== 'cidadao' && isSidebarOpen ? 'lg:flex' : 'md:flex'} absolute top-0 right-0 z-40 p-3 lg:p-4 pointer-events-none items-start transition-all ${user ? 'left-24 justify-end' : 'left-0 justify-between'}`}>
         {!user && (
-          <div className="glass-panel glass-blur p-2 px-4 rounded-full pointer-events-auto flex items-center gap-3 ml-4 mt-2">
-            <Logo showName className="h-10 w-auto text-foreground" />
+          <div className="glass-panel glass-blur p-1.5 lg:p-2 px-3.5 lg:px-4 rounded-full pointer-events-auto flex items-center gap-3 ml-2 lg:ml-4 mt-1 lg:mt-2">
+            <Logo showName className="h-8 lg:h-10 w-auto text-foreground" />
           </div>
         )}
 
-        <div className="pointer-events-auto flex items-center gap-3 mt-2 mr-4">
-          <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2 lg:gap-3 mt-1 lg:mt-2 mr-1 lg:mr-4">
+          <div className="flex items-center gap-1.5 lg:gap-2">
             {user && user.role !== 'cidadao' && (
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-10 px-4 rounded-full text-sm font-medium w-[150px] focus:ring-0">
+                <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-9 lg:h-10 px-3 lg:px-4 rounded-full text-xs lg:text-sm font-medium w-[125px] lg:w-[150px] focus:ring-0">
                   <SelectValue placeholder="Tipo" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border-border/70">
@@ -452,7 +452,7 @@ export function MapPage() {
             )}
 
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-10 px-4 rounded-full text-sm font-medium w-[195px] focus:ring-0">
+              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-9 lg:h-10 px-3 lg:px-4 rounded-full text-xs lg:text-sm font-medium w-[145px] lg:w-[195px] focus:ring-0">
                 <SelectValue placeholder="Categoria" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl max-h-80 custom-scrollbar bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border-border/70">
@@ -466,7 +466,7 @@ export function MapPage() {
             </Select>
 
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-10 px-4 rounded-full text-sm font-medium w-[155px] focus:ring-0">
+              <SelectTrigger className="bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 shadow-lg h-9 lg:h-10 px-3 lg:px-4 rounded-full text-xs lg:text-sm font-medium w-[115px] lg:w-[155px] focus:ring-0">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border-border/70">
@@ -483,7 +483,7 @@ export function MapPage() {
               <button 
                 type="button"
                 onClick={toggleTheme}
-                className="glass-panel glass-blur h-10 w-10 rounded-full text-foreground/70 hover:text-foreground hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center justify-center pointer-events-auto shadow-sm cursor-pointer"
+                className="glass-panel glass-blur h-9 w-9 lg:h-10 lg:w-10 rounded-full text-foreground/70 hover:text-foreground hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center justify-center pointer-events-auto shadow-sm cursor-pointer"
                 title={theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
               >
                 {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -491,7 +491,7 @@ export function MapPage() {
               <button 
                 type="button"
                 onClick={() => navigate('/login')}
-                className="glass-panel glass-blur h-10 px-6 rounded-full text-sm font-medium hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center gap-2 pointer-events-auto cursor-pointer"
+                className="glass-panel glass-blur h-9 lg:h-10 px-4 lg:px-6 rounded-full text-xs lg:text-sm font-medium hover:bg-black/20 dark:hover:bg-white/20 transition-colors flex items-center gap-2 pointer-events-auto cursor-pointer"
               >
                 <User size={16} /> Entrar
               </button>

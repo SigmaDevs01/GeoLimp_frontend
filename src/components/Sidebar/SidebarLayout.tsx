@@ -263,7 +263,7 @@ export function SidebarLayout({
   const isPanelOpen = activeTab !== 'map';
   const displayTab = activeTab !== 'map' ? activeTab : lastOpenTab;
   const isCompactPanel = displayTab === 'settings' || displayTab === 'my-complaints';
-  const targetWidthClass = isCompactPanel ? 'w-80' : 'w-[min(80vw,900px)]';
+  const targetWidthClass = isCompactPanel ? 'w-72 lg:w-80' : 'w-[min(calc(100vw-6.5rem),900px)]';
   const outerWidthClass = isPanelOpen ? targetWidthClass : 'w-0';
 
   const roleLabel =
@@ -306,7 +306,7 @@ export function SidebarLayout({
   const renderPanelContent = (_isMobile = false) => (
     <>
       {displayTab === 'settings' && (
-        <div className="flex flex-col h-full min-h-0 animate-in fade-in slide-in-from-left-2 duration-300">
+        <div className="flex flex-col max-h-full min-h-0 animate-in fade-in slide-in-from-left-2 duration-300">
           <div className="hidden md:block mb-4 sm:mb-6">
             <h2 className="text-xl font-bold text-foreground">Ajustes</h2>
             <p className="text-xs text-foreground/60 dark:text-foreground/50 mt-0.5">
@@ -528,7 +528,7 @@ export function SidebarLayout({
       )}
 
       {displayTab === 'my-complaints' && user.role === 'cidadao' && (
-        <div className="flex flex-col flex-1 overflow-hidden animate-in fade-in slide-in-from-left-2 duration-300">
+        <div className="flex flex-col min-h-0 max-h-full overflow-hidden animate-in fade-in slide-in-from-left-2 duration-300">
           <div className="flex items-center justify-between mb-3">
             <div className="hidden md:block">
               <h2 className="text-lg font-semibold text-foreground">Minhas Denúncias</h2>
@@ -629,11 +629,11 @@ export function SidebarLayout({
   return (
     <div ref={sidebarContainerRef} className="pointer-events-none">
 
-      {/* Desktop Layout (Vertical Strip on the left + Sliding Panel) */}
-      <div className="hidden md:flex absolute top-4 left-4 bottom-4 z-50 items-start h-[calc(100vh-2rem)] pointer-events-none">
+      {/* Desktop & Tablet Layout (Vertical Strip on the left + Sliding Panel) */}
+      <div className="hidden md:flex absolute top-4 left-4 bottom-4 z-50 items-start pointer-events-none">
         {/* Icon Strip (Far Left) */}
         <div
-          className="bg-[#e1e4ea]/90 dark:bg-[#18181b]/90 border border-border/95 w-16 h-fit max-h-[calc(100vh-2rem)] overflow-y-auto no-scrollbar shrink-0 py-5 gap-3 rounded-3xl shadow-2xl flex flex-col items-center pointer-events-auto transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="bg-[#e1e4ea]/90 dark:bg-[#18181b]/90 border border-border/95 w-16 h-fit max-h-full overflow-y-auto no-scrollbar shrink-0 py-5 gap-3 rounded-3xl shadow-2xl flex flex-col items-center pointer-events-auto transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         >
           <Logo className="w-8 h-8 text-foreground shrink-0" />
 
@@ -708,13 +708,13 @@ export function SidebarLayout({
         {/* Animated Content Panel */}
         <div
           aria-hidden={!isPanelOpen}
-          className={`bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 h-full rounded-3xl relative overflow-hidden transition-[width,margin,opacity,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${outerWidthClass} ${isPanelOpen
+          className={`bg-[#e1e4ea]/95 dark:bg-[#18181b]/95 border border-border/70 ${isCompactPanel ? 'max-h-full flex flex-col' : 'h-full'} rounded-3xl relative overflow-hidden transition-[width,margin,opacity,box-shadow] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${outerWidthClass} ${isPanelOpen
             ? 'ml-3 opacity-100 shadow-2xl pointer-events-auto'
             : 'ml-0 opacity-0 shadow-none !border-0 pointer-events-none'
             }`}
         >
           <div
-            className={`h-full flex flex-col p-6 ${targetWidthClass} transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isPanelOpen ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'
+            className={`${isCompactPanel ? 'max-h-[calc(100dvh-2rem)]' : 'h-full'} flex flex-col p-4 lg:p-6 ${targetWidthClass} transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isPanelOpen ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0'
               }`}
           >
             {renderPanelContent(false)}
