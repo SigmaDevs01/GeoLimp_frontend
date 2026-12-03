@@ -1,4 +1,5 @@
-import React from 'react';
+import { useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -21,22 +22,77 @@ interface TermsModalProps {
 
 export function TermsModal({ isOpen, onClose, onAccept }: TermsModalProps) {
   const navigate = useNavigate();
+  const closedByPopstateRef = useRef(false);
+  const pushedHistoryRef = useRef(false);
+
+  const handleClose = useCallback(() => {
+    if (pushedHistoryRef.current && !closedByPopstateRef.current && window.history.state?.termsModal) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+      return;
+    }
+    pushedHistoryRef.current = false;
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    closedByPopstateRef.current = false;
+    pushedHistoryRef.current = true;
+    window.history.pushState({ ...(window.history.state || {}), termsModal: true }, '');
+
+    const onPopState = () => {
+      if (pushedHistoryRef.current) {
+        closedByPopstateRef.current = true;
+        pushedHistoryRef.current = false;
+        onClose();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose, handleClose]);
 
   if (!isOpen) return null;
 
   const handleOpenFullPage = () => {
+    pushedHistoryRef.current = false;
     onClose();
-    navigate('/termos');
+    navigate('/termos', { replace: true });
   };
 
   const handleAccept = () => {
     if (onAccept) onAccept();
-    onClose();
+    handleClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-black/80 animate-in fade-in duration-200">
-      <div className="bg-[#e1e4ea] dark:bg-[#18181b] border border-border/80 shadow-2xl rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden text-foreground animate-in zoom-in-95 duration-200">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      data-modal="true"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-4 bg-black/80 pointer-events-auto animate-in fade-in duration-200"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#e1e4ea] dark:bg-[#18181b] border border-border/80 shadow-2xl rounded-3xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden text-foreground pointer-events-auto select-text animate-in zoom-in-95 duration-200"
+      >
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-foreground/10 flex items-center justify-between shrink-0 bg-[#e1e4ea] dark:bg-[#18181b]">
           <div>
@@ -49,7 +105,7 @@ export function TermsModal({ isOpen, onClose, onAccept }: TermsModalProps) {
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-foreground/60 hover:text-foreground transition-all cursor-pointer"
             title="Fechar"
             aria-label="Fechar"
@@ -59,7 +115,7 @@ export function TermsModal({ isOpen, onClose, onAccept }: TermsModalProps) {
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 space-y-5 text-xs sm:text-sm text-foreground/80 leading-relaxed">
+        <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 space-y-5 text-xs sm:text-sm text-foreground/80 leading-relaxed select-text">
           <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs">
             💡 <b>Transparência e Compromisso Público:</b> O GeoLimp respeita sua privacidade e protege seus dados em total consonância com os princípios da Lei Geral de Proteção de Dados Pessoais.
           </div>
@@ -177,7 +233,7 @@ export function TermsModal({ isOpen, onClose, onAccept }: TermsModalProps) {
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
-              onClick={onClose}
+              onClick={handleClose}
               className="flex-1 sm:flex-none rounded-xl"
             >
               Fechar
@@ -193,7 +249,8 @@ export function TermsModal({ isOpen, onClose, onAccept }: TermsModalProps) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
